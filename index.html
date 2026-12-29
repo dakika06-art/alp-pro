@@ -6,36 +6,90 @@ HTML
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ALP PRO</title>
 <style>
+* {
+    box-sizing: border-box;
+}
 body {
-    background: #080808;
-    color: #d4af37;
-    font-family: Arial, sans-serif;
-    text-align: center;
     margin: 0;
-    padding: 60px 20px;
-}
-h1 {
-    font-size: 48px;
-    letter-spacing: 6px;
-}
-p {
-    color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #080808;
+    font-family: Arial, sans-serif;
+    color: #d4af37;
 }
 .panel {
+    width: 90%;
+    max-width: 420px;
+    padding: 35px;
+    background: #141414;
     border: 1px solid #d4af37;
-    border-radius: 15px;
-    padding: 30px;
-    max-width: 400px;
-    margin: 30px auto;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 0 30px #d4af3720;
+}
+h1 {
+    font-size: 42px;
+    letter-spacing: 6px;
+    margin-bottom: 10px;
+}
+p {
+    color: #aaaaaa;
+}
+input {
+    width: 100%;
+    padding: 15px;
+    margin: 8px 0;
+    border: 1px solid #555;
+    border-radius: 8px;
+    background: #222;
+    color: white;
+    font-size: 16px;
+}
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #d4af37;
+    color: black;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+}
+.footer {
+    margin-top: 25px;
+    font-size: 12px;
+    color: #888;
 }
 </style>
 </head>
 <body>
-<h1>ALP PRO</h1>
-<p>Premium Digital Platform</p>
 <div class="panel">
-    <h2>Hoş Geldiniz</h2>
-    <p>ALP PRO Yönetim Paneli</p>
+    <h1>ALP PRO</h1>
+    <p>Premium Digital Platform</p>
+    <h2>Yönetici Girişi</h2>
+
+    <input type="text"
+    placeholder="Kullanıcı Adı"
+    aria-label="Kullanıcı Adı">
+
+    <input type="password"
+    placeholder="Şifre"
+    aria-label="Şifre">
+
+    <button type="button"
+    onclick="alert('Giriş sistemi henüz aktif değil.')">
+    GİRİŞ YAP
+    </button>
+
+    <div class="footer">
+    ALP PRO © 2027
+    <br>
+    Tüm Hakları Saklıdır.
+    </div>
 </div>
 </body>
 </html>
