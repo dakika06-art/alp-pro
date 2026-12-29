@@ -246,6 +246,55 @@ document.body.innerHTML = `
         ALP PRO © 2027
     </p>
 </div>`;
+            const menuButtons = document.querySelectorAll("button");
+const actions = [
+    "get_live_streams",
+    "get_vod_streams",
+    "get_series"
+];
+const titles = ["CANLI TV", "FİLMLER", "DİZİLER"];
+
+const panel = document.createElement("div");
+panel.style.cssText = "width:100%;max-height:60vh;overflow:auto;color:white;";
+document.body.firstElementChild.appendChild(panel);
+
+menuButtons.forEach((btn, i) => {
+    btn.addEventListener("click", async () => {
+        panel.textContent = "Yükleniyor...";
+        try {
+            const listApi = new URL(api.toString());
+            listApi.searchParams.set("action", actions[i]);
+
+            const res = await fetch(listApi.toString(), {
+                cache: "no-store",
+                referrerPolicy: "no-referrer"
+            });
+
+            if (!res.ok) throw new Error("Bağlantı hatası");
+
+            const items = await res.json();
+            panel.replaceChildren();
+
+            const heading = document.createElement("h2");
+            heading.textContent = titles[i];
+            panel.appendChild(heading);
+
+            if (!Array.isArray(items) || !items.length) {
+                panel.textContent = "İçerik bulunamadı.";
+                return;
+            }
+
+            items.forEach(item => {
+                const row = document.createElement("div");
+                row.textContent = item.name || "İsimsiz içerik";
+                row.style.cssText = "padding:12px;border-bottom:1px solid #555;";
+                panel.appendChild(row);
+            });
+        } catch (err) {
+            panel.textContent = "Liste yüklenemedi.";
+        }
+    });
+});
         } else {
             status.style.color = "#ff6666";
             status.textContent =
