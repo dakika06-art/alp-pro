@@ -247,53 +247,132 @@ document.body.innerHTML = `
     </p>
 </div>`;
             const menuButtons = document.querySelectorAll("button");
+
+const categories = [
+    "get_live_categories",
+    "get_vod_categories",
+    "get_series_categories"
+];
+
 const actions = [
     "get_live_streams",
     "get_vod_streams",
     "get_series"
 ];
+
 const titles = ["CANLI TV", "FİLMLER", "DİZİLER"];
 
 const panel = document.createElement("div");
-panel.style.cssText = "width:100%;max-height:60vh;overflow:auto;color:white;";
+panel.style.cssText = "width:100%;max-height:60vh;overflow:auto;color:white;margin-top:20px;";
 document.body.firstElementChild.appendChild(panel);
 
-menuButtons.forEach((btn, i) => {
-    btn.addEventListener("click", async () => {
-        panel.textContent = "Yükleniyor...";
-        try {
-            const listApi = new URL(api.toString());
-            listApi.searchParams.set("action", actions[i]);
+let requestId = 0;
 
-            const res = await fetch(listApi.toString(), {
-                cache: "no-store",
-                referrerPolicy: "no-referrer"
-            });
+async function loadData(action, categoryId) {
+    const url = new URL(api.toString());
+    url.searchParams.set("action", action);
 
-            if (!res.ok) throw new Error("Bağlantı hatası");
+    if (categoryId != null) {
+        url.searchParams.set("category_id", categoryId);
+    }
 
-            const items = await res.json();
-            panel.replaceChildren();
-
-            const heading = document.createElement("h2");
-            heading.textContent = titles[i];
-            panel.appendChild(heading);
-
-            if (!Array.isArray(items) || !items.length) {
-                panel.textContent = "İçerik bulunamadı.";
-                return;
-            }
-
-            items.forEach(item => {
-                const row = document.createElement("div");
-                row.textContent = item.name || "İsimsiz içerik";
-                row.style.cssText = "padding:12px;border-bottom:1px solid #555;";
-                panel.appendChild(row);
-            });
-        } catch (err) {
-            panel.textContent = "Liste yüklenemedi.";
-        }
+    const res = await fetch(url.toString(), {
+        cache: "no-store",
+        referrerPolicy: "no-referrer"
     });
+
+    if (!res.ok) throw new Error("Bağlantı hatası");
+
+    const result = await res.json();
+    if (!Array.isArray(result)) {
+        throw new Error("Geçersiz liste");
+    }
+    return result;
+}
+
+function addButton(name, callback) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = name;
+    button.style.cssText = "display:block;width:100%;padding:14px;margin:6px 0;background:#171717;color:#d4af37;border:1px solid #d4af37;border-radius:8px;text-align:left;";
+    button.onclick = callback;
+    panel.appendChild(button);
+}
+
+async function openCategories(i) {
+    const id = ++requestId;
+    panel.textContent = "Buketler yükleniyor...";
+
+    try {
+        const groups = await loadData(categories[i]);
+        if (id !== requestId) return;
+
+        panel.replaceChildren();
+
+        const title = document.createElement("h2");
+        title.textContent = titles[i] + " - BUKETLER";
+        panel.appendChild(title);
+
+        if (!groups.length) {
+            panel.append("Buket bulunamadı.");
+        }
+
+        groups.forEach(group => {
+            addButton(group.category_name, () => {
+                openItems(i, group);
+            });
+        });
+
+    } catch (err) {
+        if (id === requestId) {
+            panel.textContent = "Buketler yüklenemedi.";
+        }
+    }
+}
+
+async function openItems(i, group) {
+    const id = ++requestId;
+    panel.textContent = "İçerikler yükleniyor...";
+
+    try {
+        const items = await loadData(
+            actions[i],
+            group.category_id
+        );
+
+        if (id !== requestId) return;
+        panel.replaceChildren();
+
+        addButton("← BUKETLERE DÖN", () => {
+            openCategories(i);
+        });
+
+        const title = document.createElement("h2");
+        title.textContent = group.category_name;
+        panel.appendChild(title);
+
+        if (!items.length) {
+            panel.append("İçerik bulunamadı.");
+        }
+
+        items.forEach(item => {
+            const row = document.createElement("div");
+            row.textContent = item.name || "İsimsiz içerik";
+            row.style.cssText = "padding:12px;border-bottom:1px solid #555;";
+            panel.appendChild(row);
+        });
+
+    } catch (err) {
+        if (id !== requestId) return;
+        panel.textContent = "İçerikler yüklenemedi.";
+        addButton("← BUKETLERE DÖN", () => {
+            openCategories(i);
+        });
+    }
+}
+
+menuButtons.forEach((btn, i) => {
+    btn.onclick = () => openCategories(i);
 });
         } else {
             status.style.color = "#ff6666";
