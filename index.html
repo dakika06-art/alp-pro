@@ -181,11 +181,11 @@ document.getElementById("loginForm")
     try {
         const base = new URL(server);
 
-        if (base.protocol !== "https:") {
-            throw new Error(
-                "Güvenli bağlantı için HTTPS sunucu adresi gerekli."
-            );
-        }
+        if (base.protocol !== "https:" && base.protocol !== "http:") {
+    throw new Error(
+        "HTTP veya HTTPS sunucu adresi gerekli."
+    );
+}
 
         if (base.username || base.password ||
             base.search || base.hash) {
