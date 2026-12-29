@@ -359,6 +359,17 @@ async function openItems(i, group) {
             const row = document.createElement("div");
             row.textContent = item.name || "İsimsiz içerik";
             row.style.cssText = "padding:12px;border-bottom:1px solid #555;";
+            row.style.cursor = "pointer";
+row.onclick = () => {
+    if (i !== 0) return;
+    const url = server.replace(/\/+$/, "") +
+        "/live/" + encodeURIComponent(username) +
+        "/" + encodeURIComponent(pass) +
+        "/" + item.stream_id + ".ts";
+
+    window.location.href =
+        "alppro://play?url=" + encodeURIComponent(url);
+};
             panel.appendChild(row);
         });
 
