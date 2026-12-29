@@ -221,7 +221,31 @@ document.getElementById("loginForm")
 
             status.style.color = "#45d483";
             status.textContent = "Giriş başarılı! Hesabınız aktif.";
+document.body.innerHTML = `
+<div style="width:90%;max-width:1000px;text-align:center;">
+    <h1 style="color:#d4af37;letter-spacing:5px;">
+        ALP PRO
+    </h1>
+    <p>Premium Digital Platform</p>
 
+    <div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:center;">
+        <button type="button" style="flex:1;min-width:140px;padding:40px 20px;font-size:22px;background:#141414;color:#d4af37;border:2px solid #d4af37;border-radius:15px;">
+            📺 CANLI TV
+        </button>
+
+        <button type="button" style="flex:1;min-width:140px;padding:40px 20px;font-size:22px;background:#141414;color:#d4af37;border:2px solid #d4af37;border-radius:15px;">
+            🎬 FİLMLER
+        </button>
+
+        <button type="button" style="flex:1;min-width:140px;padding:40px 20px;font-size:22px;background:#141414;color:#d4af37;border:2px solid #d4af37;border-radius:15px;">
+            🎞️ DİZİLER
+        </button>
+    </div>
+
+    <p style="margin-top:40px;">
+        ALP PRO © 2027
+    </p>
+</div>`;
         } else {
             status.style.color = "#ff6666";
             status.textContent =
