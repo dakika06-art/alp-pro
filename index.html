@@ -21,7 +21,7 @@ body {
 }
 .panel {
     width: 90%;
-    max-width: 420px;
+    max-width: 450px;
     padding: 35px;
     background: #141414;
     border: 1px solid #d4af37;
@@ -70,26 +70,45 @@ button {
 <div class="panel">
     <h1>ALP PRO</h1>
     <p>Premium Digital Platform</p>
-    <h2>Yönetici Girişi</h2>
+    <h2>IPTV Girişi</h2>
 
-    <input type="text"
-    placeholder="Kullanıcı Adı"
-    aria-label="Kullanıcı Adı">
+    <form id="loginForm">
+        <input type="url"
+        id="server"
+        placeholder="Sunucu URL Adresi"
+        aria-label="Sunucu URL Adresi"
+        required>
 
-    <input type="password"
-    placeholder="Şifre"
-    aria-label="Şifre">
+        <input type="text"
+        id="username"
+        placeholder="Kullanıcı Adı"
+        aria-label="Kullanıcı Adı"
+        required>
 
-    <button type="button"
-    onclick="alert('Giriş sistemi henüz aktif değil.')">
-    GİRİŞ YAP
-    </button>
+        <input type="password"
+        id="password"
+        placeholder="Şifre"
+        aria-label="Şifre"
+        required>
+
+        <button type="submit">
+        GİRİŞ YAP
+        </button>
+    </form>
 
     <div class="footer">
-    ALP PRO © 2027
-    <br>
-    Tüm Hakları Saklıdır.
+        ALP PRO © 2027
+        <br>
+        Tüm Hakları Saklıdır.
     </div>
 </div>
+
+<script>
+document.getElementById("loginForm")
+.addEventListener("submit", function(event) {
+    event.preventDefault();
+    alert("Sunucu bağlantısı henüz aktif değil.");
+});
+</script>
 </body>
 </html>
