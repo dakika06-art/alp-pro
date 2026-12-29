@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -47,6 +46,23 @@ input {
     color: white;
     font-size: 16px;
 }
+.password-box {
+    position: relative;
+}
+.password-box input {
+    padding-right: 55px;
+}
+.eye {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 42px;
+    padding: 8px;
+    margin: 0;
+    background: transparent;
+    color: #d4af37;
+}
 button {
     width: 100%;
     padding: 15px;
@@ -58,6 +74,14 @@ button {
     font-weight: bold;
     font-size: 16px;
     cursor: pointer;
+}
+button:disabled {
+    opacity: 0.6;
+}
+#status {
+    margin-top: 15px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
 }
 .footer {
     margin-top: 25px;
@@ -83,18 +107,32 @@ button {
         id="username"
         placeholder="Kullanıcı Adı"
         aria-label="Kullanıcı Adı"
+        autocomplete="username"
         required>
 
-        <input type="password"
-        id="password"
-        placeholder="Şifre"
-        aria-label="Şifre"
-        required>
+        <div class="password-box">
+            <input type="password"
+            id="password"
+            placeholder="Şifre"
+            aria-label="Şifre"
+            autocomplete="current-password"
+            required>
 
-        <button type="submit">
-        GİRİŞ YAP
+            <button type="button"
+            class="eye"
+            id="togglePassword"
+            aria-label="Şifreyi göster"
+            aria-pressed="false">
+            👁
+            </button>
+        </div>
+
+        <button type="submit" id="loginButton">
+            GİRİŞ YAP
         </button>
     </form>
+
+    <div id="status" role="status"></div>
 
     <div class="footer">
         ALP PRO © 2027
@@ -104,10 +142,109 @@ button {
 </div>
 
 <script>
+const password = document.getElementById("password");
+const toggle = document.getElementById("togglePassword");
+const status = document.getElementById("status");
+const loginButton = document.getElementById("loginButton");
+
+toggle.addEventListener("click", function() {
+    const show = password.type === "password";
+    password.type = show ? "text" : "password";
+    toggle.textContent = show ? "🙈" : "👁";
+    toggle.setAttribute("aria-pressed", String(show));
+    toggle.setAttribute("aria-label",
+        show ? "Şifreyi gizle" : "Şifreyi göster");
+});
+
 document.getElementById("loginForm")
-.addEventListener("submit", function(event) {
+.addEventListener("submit", async function(event) {
     event.preventDefault();
-    alert("Sunucu bağlantısı henüz aktif değil.");
+
+    const server = document.getElementById("server")
+        .value.trim().replace(/\/+$/, "");
+
+    const username = document.getElementById("username")
+        .value.trim();
+
+    const pass = password.value;
+
+    status.style.color = "#d4af37";
+    status.textContent = "Sunucuya bağlanılıyor...";
+    loginButton.disabled = true;
+    loginButton.textContent = "BAĞLANIYOR...";
+
+    const controller = new AbortController();
+    const timeout = setTimeout(
+        () => controller.abort(), 15000
+    );
+
+    try {
+        const base = new URL(server);
+
+        if (base.protocol !== "https:") {
+            throw new Error(
+                "Güvenli bağlantı için HTTPS sunucu adresi gerekli."
+            );
+        }
+
+        if (base.username || base.password ||
+            base.search || base.hash) {
+            throw new Error("Sunucu adresini kontrol edin.");
+        }
+
+        const api = new URL(
+            server + "/player_api.php"
+        );
+
+        api.searchParams.set("username", username);
+        api.searchParams.set("password", pass);
+
+        const response = await fetch(api.toString(), {
+            signal: controller.signal,
+            cache: "no-store",
+            credentials: "omit",
+            redirect: "error",
+            referrerPolicy: "no-referrer"
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                "Sunucu hatası: " + response.status
+            );
+        }
+
+        const data = await response.json();
+
+        if (data.user_info &&
+            String(data.user_info.auth) === "1" &&
+            data.user_info.status === "Active") {
+
+            status.style.color = "#45d483";
+            status.textContent = "Giriş başarılı! Hesabınız aktif.";
+
+        } else {
+            status.style.color = "#ff6666";
+            status.textContent =
+                "Giriş başarısız veya hesap aktif değil.";
+        }
+
+    } catch (error) {
+        status.style.color = "#ff6666";
+
+        if (error.name === "AbortError") {
+            status.textContent = "Bağlantı zaman aşımına uğradı.";
+        } else if (error instanceof TypeError) {
+            status.textContent =
+                "Sunucuya erişilemedi. Ağ veya tarayıcı güvenlik kısıtlaması olabilir.";
+        } else {
+            status.textContent = error.message;
+        }
+
+    } finally {
+        clearTimeout(timeout);
+        loginButton.disabled = false;
+        loginButton.textContent = "GİRİŞ YAP";
+    }
 });
 </script>
 </body>
