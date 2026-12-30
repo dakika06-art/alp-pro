@@ -361,11 +361,25 @@ async function openItems(i, group) {
             row.style.cssText = "padding:12px;border-bottom:1px solid #555;";
             row.style.cursor = "pointer";
 row.onclick = () => {
-    if (i !== 0) return;
-    const url = server.replace(/\/+$/, "") +
-        "/live/" + encodeURIComponent(username) +
-        "/" + encodeURIComponent(pass) +
-        "/" + item.stream_id + ".ts";
+    
+    const base = server.replace(/\/+$/, "");
+let url = "";
+
+if (i === 0) {
+  url = base + "/live/" +
+    encodeURIComponent(username) + "/" +
+    encodeURIComponent(pass) + "/" +
+    item.stream_id + ".ts";
+} else if (i === 1) {
+  url = base + "/movie/" +
+    encodeURIComponent(username) + "/" +
+    encodeURIComponent(pass) + "/" +
+    item.stream_id + "." +
+    (item.container_extension || "mp4");
+} else {
+  alert("Dizi bölümlerini açma özelliği hazırlanıyor.");
+  return;
+}
 
     window.location.href =
         "alppro://play?url=" + encodeURIComponent(url);
