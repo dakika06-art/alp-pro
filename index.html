@@ -289,7 +289,63 @@ async function loadData(action, categoryId) {
     }
     return result;
 }
+async function openSeries(series) {
+  const id = ++requestId;
+  panel.textContent = "Sezonlar yükleniyor...";
 
+  try {
+    const url = new URL(api.toString());
+    url.searchParams.set("action", "get_series_info");
+    url.searchParams.set("series_id", series.series_id);
+
+    const res = await fetch(url.toString(), {
+      cache: "no-store",
+      referrerPolicy: "no-referrer"
+    });
+    if (!res.ok) throw new Error("Bağlantı hatası");
+
+    const data = await res.json();
+    if (id !== requestId) return;
+
+    panel.replaceChildren();
+    addButton("← DİZİLERE DÖN", () => openCategories(2));
+
+    const episodes = data.episodes || {};
+    const seasons = Object.keys(episodes).sort(
+      (a, b) => Number(a) - Number(b)
+    );
+
+    if (!seasons.length) {
+      panel.append("Bölüm bulunamadı.");
+      return;
+    }
+
+    seasons.forEach(season => {
+      addButton("Sezon " + season, () => {
+        panel.replaceChildren();
+        addButton("← SEZONLARA DÖN", () => openSeries(series));
+
+        episodes[season].forEach(ep => {
+          addButton(ep.title || "Bölüm " + ep.episode_num, () => {
+            const base = server.replace(/\/+$/, "");
+            const streamUrl = base + "/series/" +
+              encodeURIComponent(username) + "/" +
+              encodeURIComponent(pass) + "/" +
+              ep.id + "." + (ep.container_extension || "mp4");
+
+            window.location.href =
+              "alppro://play?url=" +
+              encodeURIComponent(streamUrl);
+          });
+        });
+      });
+    });
+  } catch (err) {
+    if (id !== requestId) return;
+    panel.textContent = "Dizi bölümleri yüklenemedi.";
+    addButton("← DİZİLERE DÖN", () => openCategories(2));
+  }
+}
 function addButton(name, callback) {
     const button = document.createElement("button");
     button.type = "button";
@@ -377,8 +433,9 @@ if (i === 0) {
     item.stream_id + "." +
     (item.container_extension || "mp4");
 } else {
-  alert("Dizi bölümlerini açma özelliği hazırlanıyor.");
-  return;
+  
+  openSeries(item);
+    return;
 }
 
     window.location.href =
